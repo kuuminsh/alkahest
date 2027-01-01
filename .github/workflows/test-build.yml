@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - run: rustup update stable && rustup default stable && rustc --version
+      - run: rustup toolchain install nightly-2026-09-10 --profile minimal && rustup default nightly-2026-09-10 && rustc --version
       - run: cargo build --release --locked --bin alkahest
       - shell: bash
         run: |

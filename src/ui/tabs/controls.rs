@@ -127,13 +127,7 @@ impl ControlsTab {
                         "Increase Movement speed",
                     );
 
-                    control_description(ui, ICON_SPACEBAR, "Increase Movement speed a lot");
-
-                    control_description(
-                        ui,
-                        format!("{ICON_SHIFT_LEFT} Shift + {ICON_SPACEBAR}"),
-                        "We're gonna have to go right to... LUDICROUS SPEED",
-                    );
+                    control_description(ui, ICON_SPACEBAR, "Move Camera Straight Up");
 
                     control_description_two_layer(
                         ui,

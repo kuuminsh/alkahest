@@ -220,7 +220,22 @@ impl AlkahestApp {
         event_loop.run_on_demand(move |event, target| {
             if let winit::event::Event::WindowEvent { event, .. } = event {
                 let egui_event_response = gui.handle_event(window, &event);
-                if !egui_event_response.consumed {
+                // Always forward releases, even when egui consumed them. Otherwise a button or key
+                // released over a GUI window stays stuck in the pressed state.
+                let is_release = matches!(
+                    &event,
+                    WindowEvent::MouseInput {
+                        state: winit::event::ElementState::Released,
+                        ..
+                    } | WindowEvent::KeyboardInput {
+                        event: winit::event::KeyEvent {
+                            state: winit::event::ElementState::Released,
+                            ..
+                        },
+                        ..
+                    }
+                );
+                if !egui_event_response.consumed || is_release {
                     resources.get_mut::<InputState>().handle_event(&event);
                 }
 

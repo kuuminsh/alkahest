@@ -210,14 +210,15 @@ impl CameraController {
                             movement += camera.up();
                         }
                     }
+                    // Always straight up, regardless of where the camera is looking
+                    if i.key_down(egui::Key::Space) {
+                        movement += Vec3::Z;
+                    }
                     movement = movement.normalize_or(Vec3::ZERO);
                     if i.modifiers.ctrl {
                         movement /= 5.0;
                     }
                     if i.modifiers.shift {
-                        movement *= 5.0;
-                    }
-                    if i.key_down(egui::Key::Space) {
                         movement *= 5.0;
                     }
                 });

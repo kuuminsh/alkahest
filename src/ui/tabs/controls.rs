@@ -85,6 +85,12 @@ impl ControlsTab {
 
                     control_description(
                         ui,
+                        "Left Click",
+                        "Toggle Free Look (Escape to exit)",
+                    );
+
+                    control_description(
+                        ui,
                         format!(
                             "{ICON_UPPERCASE_W}/{ICON_UPPERCASE_S}/{ICON_UPPERCASE_A}/\
                              {ICON_UPPERCASE_D}"

@@ -83,6 +83,9 @@ impl Platform {
                 win_event: WindowEvent::FocusLost,
                 ..
             } if self.cursor_captured => {
+                self.raw_input
+                    .events
+                    .push(egui::Event::WindowFocused(false));
                 for button in [
                     egui::PointerButton::Primary,
                     egui::PointerButton::Secondary,

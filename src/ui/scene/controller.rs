@@ -15,6 +15,8 @@ pub enum CameraController {
     FirstPerson {
         ln_speed: f32,
         yaw_pitch: Vec2,
+        /// Look around without holding a mouse button, toggled by left clicking the scene
+        free_look: bool,
     },
 }
 
@@ -32,6 +34,7 @@ impl CameraController {
         Self::FirstPerson {
             ln_speed: 3.2,
             yaw_pitch: Vec2::ZERO,
+            free_look: false,
         }
     }
 
@@ -54,8 +57,27 @@ impl CameraController {
             scroll
         });
 
-        // Use the raw mouse movement instead of the drag delta, as the cursor is captured while dragging
-        let drag_delta = if response.dragged_by(egui::PointerButton::Primary)
+        let is_free_look = if let Self::FirstPerson { free_look, .. } = self {
+            if response.clicked_by(egui::PointerButton::Primary) {
+                *free_look = !*free_look;
+            }
+
+            let should_exit = ui.input(|i| {
+                i.key_pressed(egui::Key::Escape)
+                    || i.events.contains(&egui::Event::WindowFocused(false))
+            });
+            if should_exit {
+                *free_look = false;
+            }
+
+            *free_look
+        } else {
+            false
+        };
+
+        // Use the raw mouse movement instead of the drag delta, as the cursor is captured while looking
+        let drag_delta = if is_free_look
+            || response.dragged_by(egui::PointerButton::Primary)
             || response.dragged_by(egui::PointerButton::Secondary)
         {
             ui.ctx().set_cursor_icon(egui::CursorIcon::None);
@@ -132,6 +154,7 @@ impl CameraController {
             Self::FirstPerson {
                 ln_speed,
                 yaw_pitch,
+                ..
             } => {
                 if response.hovered() {
                     if scroll_delta.y != 0.0 {
@@ -203,7 +226,8 @@ impl CameraController {
                     *tween = None;
                 }
 
-                if response.dragged_by(egui::PointerButton::Primary)
+                if is_free_look
+                    || response.dragged_by(egui::PointerButton::Primary)
                     || response.dragged_by(egui::PointerButton::Secondary)
                 {
                     let drag_delta_scaled = (drag_delta / 10.0) * mouse_sensitivity * egui::vec2(-1.0, 1.3);

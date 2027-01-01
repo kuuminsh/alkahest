@@ -14,6 +14,8 @@ pub struct Platform {
     system_cursor: SystemCursor,
     // The position of the mouse pointer
     pointer_pos: Pos2,
+    // Whether the cursor is hidden and locked in place (see `set_cursor_captured`)
+    cursor_captured: bool,
     // The egui modifiers
     modifiers: Modifiers,
     // The raw input
@@ -34,12 +36,15 @@ impl Platform {
         screen_size: (u32, u32),
     ) -> anyhow::Result<Self> {
         sdl.video()?.text_input().start(window);
+        // Keep the system mouse speed while the cursor is captured
+        sdl3::hint::set("SDL_MOUSE_RELATIVE_SYSTEM_SCALE", "1");
         Ok(Self {
             cursor: Cursor::from_system(SystemCursor::Arrow)
                 .map_err(|e| warn!("Failed to get cursor from systems cursor: {}", e))
                 .ok(),
             system_cursor: SystemCursor::Arrow,
             pointer_pos: Pos2::ZERO,
+            cursor_captured: false,
             raw_input: egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(
                     egui::Pos2::ZERO,
@@ -72,6 +77,24 @@ impl Platform {
                         y: *h as f32,
                     },
                 ));
+            }
+            // Releases aren't guaranteed to reach us without focus, so end any captured drag here
+            Event::Window {
+                win_event: WindowEvent::FocusLost,
+                ..
+            } if self.cursor_captured => {
+                for button in [
+                    egui::PointerButton::Primary,
+                    egui::PointerButton::Secondary,
+                    egui::PointerButton::Middle,
+                ] {
+                    self.raw_input.events.push(egui::Event::PointerButton {
+                        pos: self.pointer_pos,
+                        button,
+                        pressed: false,
+                        modifiers: self.modifiers,
+                    });
+                }
             }
             // Handle the mouse button being held down
             Event::MouseButtonDown { mouse_btn, .. } => {
@@ -110,12 +133,19 @@ impl Platform {
                 self.egui_ctx.egui_wants_pointer_input();
             }
             // Handle mouse motion
-            Event::MouseMotion { x, y, .. } => {
-                // Update the pointer position
-                self.pointer_pos = egui::Pos2::new(*x, *y) / self.pixels_per_point;
-                self.raw_input
-                    .events
-                    .push(egui::Event::PointerMoved(self.pointer_pos));
+            Event::MouseMotion {
+                x, y, xrel, yrel, ..
+            } => {
+                self.raw_input.events.push(egui::Event::MouseMoved(
+                    egui::Vec2::new(*xrel, *yrel) / self.pixels_per_point,
+                ));
+                // Update the pointer position, unless the cursor is locked in place
+                if !self.cursor_captured {
+                    self.pointer_pos = egui::Pos2::new(*x, *y) / self.pixels_per_point;
+                    self.raw_input
+                        .events
+                        .push(egui::Event::PointerMoved(self.pointer_pos));
+                }
                 self.egui_ctx.egui_wants_pointer_input();
             }
             // Handle the mouse scrolling
@@ -234,6 +264,28 @@ impl Platform {
 
     pub fn context(&self) -> &egui::Context {
         &self.egui_ctx
+    }
+
+    /// Hides the cursor and locks it in place, so that mouse movement isn't limited by the edges of
+    /// the screen. Movement is still reported through [`egui::Event::MouseMoved`].
+    pub fn set_cursor_captured(
+        &mut self,
+        sdl: &sdl3::Sdl,
+        window: &sdl3::video::Window,
+        captured: bool,
+    ) {
+        if self.cursor_captured == captured {
+            return;
+        }
+        self.cursor_captured = captured;
+
+        let mouse = sdl.mouse();
+        mouse.set_relative_mouse_mode(window, captured);
+        if !captured {
+            // Put the cursor back where the drag started
+            let pos = self.pointer_pos * self.pixels_per_point;
+            mouse.warp_mouse_in_window(window, pos.x, pos.y);
+        }
     }
 
     /// Return the processed context

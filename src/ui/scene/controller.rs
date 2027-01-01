@@ -53,6 +53,16 @@ impl CameraController {
             scroll
         });
 
+        // Use the raw mouse movement instead of the drag delta, as the cursor is captured while dragging
+        let drag_delta = if response.dragged_by(egui::PointerButton::Primary)
+            || response.dragged_by(egui::PointerButton::Secondary)
+        {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::None);
+            ui.input(|i| i.pointer.motion()).unwrap_or_default()
+        } else {
+            egui::Vec2::ZERO
+        };
+
         match self {
             Self::Orbit {
                 target,
@@ -96,7 +106,6 @@ impl CameraController {
                 }
                 let real_distance = 2.0f32.powf(*distance * 0.3) - 0.9;
 
-                let drag_delta = response.drag_delta();
                 // Rotate
                 if response.dragged_by(egui::PointerButton::Primary) {
                     let drag_delta_scaled = (drag_delta / 5.0) * egui::vec2(-1.0, 1.3);
@@ -196,7 +205,6 @@ impl CameraController {
                 if response.dragged_by(egui::PointerButton::Primary)
                     || response.dragged_by(egui::PointerButton::Secondary)
                 {
-                    let drag_delta = response.drag_delta();
                     let drag_delta_scaled = (drag_delta / 10.0) * egui::vec2(-1.0, 1.3);
                     *yaw_pitch += Vec2::new(drag_delta_scaled.x, drag_delta_scaled.y);
                     yaw_pitch.y = yaw_pitch.y.clamp(-89.0, 89.0);

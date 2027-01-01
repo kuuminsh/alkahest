@@ -352,6 +352,11 @@ impl Gui {
         //     );
         // }
 
+        // A hidden cursor means that a widget (eg. the scene camera) wants unrestricted mouse movement
+        let capture_cursor = output.platform_output.cursor_icon == egui::CursorIcon::None;
+        self.egui_sdl3
+            .set_cursor_captured(&self.sdl, &self.window, capture_cursor);
+
         let output = self
             .egui_sdl3
             .end_frame(&mut self.sdl.video().unwrap(), output)

@@ -431,8 +431,15 @@ impl Scene {
             let size_pixels = size * ui.ctx().pixels_per_point();
             let resolution = (size_pixels.x as u32, size_pixels.y as u32);
 
-            self.controller
-                .update(&mut self.camera, &mut self.tween, ui, &r, delta_time);
+            let mouse_sensitivity = self.shared.config.read().mouse_sensitivity;
+            self.controller.update(
+                &mut self.camera,
+                &mut self.tween,
+                ui,
+                &r,
+                delta_time,
+                mouse_sensitivity,
+            );
             s_update_tweens(
                 &mut self.world,
                 &mut self.camera,

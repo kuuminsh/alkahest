@@ -32,6 +32,13 @@ impl SettingsTab {
                 .custom_formatter(|value, _| format!("{:.0}%", value * 100.0)),
         );
 
+        ui.add(
+            egui::Slider::new(&mut config.mouse_sensitivity, 0.1..=5.0)
+                .step_by(0.1)
+                .text("Mouse Sensitivity")
+                .custom_formatter(|value, _| format!("{value:.1}x")),
+        );
+
         ui.separator();
         ui.heading("Node Visualization");
 

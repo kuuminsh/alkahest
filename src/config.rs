@@ -7,6 +7,8 @@ pub struct AppConfig {
     pub resolution_scale: f32,
     pub framerate_limit: usize,
     pub framelimiter_enabled: bool,
+    /// Multiplier for the camera rotation speed
+    pub mouse_sensitivity: f32,
     pub visual: VisualSettings,
 }
 
@@ -17,6 +19,7 @@ impl Default for AppConfig {
             resolution_scale: 1.0,
             framerate_limit: 60,
             framelimiter_enabled: false,
+            mouse_sensitivity: 1.0,
             visual: VisualSettings::default(),
         }
     }

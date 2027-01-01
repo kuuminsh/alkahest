@@ -42,6 +42,7 @@ impl CameraController {
         ui: &Ui,
         response: &Response,
         delta_time: f32,
+        mouse_sensitivity: f32,
     ) {
         let scroll_delta = ui.input(|i| {
             let mut scroll = egui::Vec2::ZERO;
@@ -108,7 +109,7 @@ impl CameraController {
 
                 // Rotate
                 if response.dragged_by(egui::PointerButton::Primary) {
-                    let drag_delta_scaled = (drag_delta / 5.0) * egui::vec2(-1.0, 1.3);
+                    let drag_delta_scaled = (drag_delta / 5.0) * mouse_sensitivity * egui::vec2(-1.0, 1.3);
                     *yaw_pitch += Vec2::new(drag_delta_scaled.x, drag_delta_scaled.y);
                     yaw_pitch.y = yaw_pitch.y.clamp(-89.0, 89.0);
                 }
@@ -205,7 +206,7 @@ impl CameraController {
                 if response.dragged_by(egui::PointerButton::Primary)
                     || response.dragged_by(egui::PointerButton::Secondary)
                 {
-                    let drag_delta_scaled = (drag_delta / 10.0) * egui::vec2(-1.0, 1.3);
+                    let drag_delta_scaled = (drag_delta / 10.0) * mouse_sensitivity * egui::vec2(-1.0, 1.3);
                     *yaw_pitch += Vec2::new(drag_delta_scaled.x, drag_delta_scaled.y);
                     yaw_pitch.y = yaw_pitch.y.clamp(-89.0, 89.0);
                     if tween.as_ref().is_some_and(|t| t.angle_movement.is_some()) {

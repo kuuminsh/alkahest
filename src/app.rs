@@ -278,6 +278,9 @@ impl SharedState {
     pub fn save_config(&self) -> anyhow::Result<()> {
         let config_path = config_relative_path("config.toml");
         let config_str = toml::to_string_pretty(&*self.config.read())?;
+        if let Some(config_dir) = config_path.parent() {
+            std::fs::create_dir_all(config_dir)?;
+        }
         std::fs::write(&config_path, config_str)?;
 
         Ok(())
